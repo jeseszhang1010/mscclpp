@@ -247,3 +247,12 @@ apply routing weights during the combine step rather than in FC1/FC2. To export
 a per-warp Perfetto flame graph (`.json` or `.json.gz` for `ui.perfetto.dev`),
 compile with `NVCC_APPEND_FLAGS=-DMSCCLPP_MEGAMOE_TRACE=1` (with any JIT
 policy) and pass `--trace-out trace.json.gz`.
+
+`--backend ep` replaces MegaMoE's fused communication with MSCCL++ EP
+(`mscclpp.ep`): latency `RANK_MAJOR` dispatch (NVLink within a CUDA IPC domain,
+GPUNetIO across domains), MegaMoE `compute_only` expert computation, and
+`DIRECT_SEND` combine. It implies `--compute-only` and can be tuned with
+`--ep-qps-per-peer`, `--ep-chunk-tokens`, `--ep-num-blocks`, and
+`--ep-combine-inter-domain-dtype`. With `--check`, it compares the combined
+output against the full MoE reference.
+
